@@ -16,7 +16,7 @@
     "@tarikjabiri/dxf": "2.9.0",
     "@vercel/blob": "^2.3.0",
     "exceljs": "4.4.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "playwright-core": "1.63.0",
     "proj4": "2.22.0",
     "react": "latest",
