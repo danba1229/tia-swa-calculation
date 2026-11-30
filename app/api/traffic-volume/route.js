@@ -34,15 +34,15 @@ export async function GET(request) {
         "Cache-Control": "private, max-age=3600",
       } });
     }
-    const catalog = await listTrafficMonths();
-    if (!station) return NextResponse.json(catalog, { headers: { "Cache-Control": "no-store" } });
+    if (!station) return NextResponse.json(await listTrafficMonths(), { headers: { "Cache-Control": "no-store" } });
     const months = [...new Set(weekDates(week).map((d) => d.slice(0, 7)))];
+    // The catalog and each month are independent reads; fetch them together, keep month order.
+    const [catalog, ...saved] = await Promise.all([listTrafficMonths(), ...months.map((month) => storedTrafficMonth(month))]);
     const records = [], sources = [];
-    for (const month of months) {
-      const saved = await storedTrafficMonth(month);
-      if (!saved) continue;
-      records.push(...saved.data.records.filter((r) => r.station === station));
-      sources.push({ month, ...saved.metadata, collectedAt: saved.collectedAt, checkedAt: saved.checkedAt });
+    for (const [index, month] of months.entries()) {
+      if (!saved[index]) continue;
+      records.push(...saved[index].data.records.filter((r) => r.station === station));
+      sources.push({ month, ...saved[index].metadata, collectedAt: saved[index].collectedAt, checkedAt: saved[index].checkedAt });
     }
     const analysis = buildWeekAnalysis({ records, station, week, direction });
     return NextResponse.json({ ...analysis, sources, sync: catalog.sync.filter((s) => months.includes(s.month) || months.some((m) => m.startsWith(`${s.month}-`))) }, { headers: { "Cache-Control": "no-store" } });
