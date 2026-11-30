@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "builtAt": "2026-10-26",
-  "sha256": "568d60f266b0c1d2eeab2969d7b4a4a41d5aadae188a3228f6275a4e9da30349",
-  "count": 77398,
+  "sha256": "371350adbc9c1c78eb6fcce920f1d1f53c6583f018d00afffe8596d56a65a7a9",
+  "count": 79121,
   "sources": {
     "seoul-crosswalks": {
       "name": "서울시 횡단보도 SHP",
       "url": "https://data.seoul.go.kr/dataList/OA-15554/S/1/datasetView.do",
       "fileVersion": "2021-08-09",
       "region": "서울특별시",
-      "note": "2021년 공개 파일. 유효하지 않은 도형은 제외하며 현재 설치 현황 전수자료가 아닙니다.",
-      "count": 37109,
+      "note": "2021년 공개 파일 중 2026 T-GIS에 없는 횡단보도만 남깁니다(주로 이면도로). 최근 신설·철거 여부는 확인되지 않았습니다. 유효하지 않은 도형은 제외합니다.",
+      "count": 17057,
       "checkedAt": "2026-10-26",
       "referenceDate": "",
       "license": "공공데이터 출처표시 / 원문 이용조건 참조"
@@ -82,6 +82,17 @@
       "checkedAt": "2026-10-26",
       "referenceDate": "",
       "license": "공공데이터 출처표시 / 원문 이용조건 참조"
+    },
+    "seoul-tgis-crosswalks": {
+      "name": "서울시 T-GIS 교차로 및 횡단보도",
+      "url": "https://data.seoul.go.kr/dataList/OA-23081/F/1/datasetView.do",
+      "fileVersion": "2026-08-24",
+      "region": "서울특별시",
+      "note": "교차로관리번호가 붙은 관리대상 횡단보도의 공식 좌표(EPSG:5186)와 보행등 유무. 골목·이면도로 등 T-GIS에 없는 횡단보도는 2021년 SHP로 보완합니다.",
+      "count": 21775,
+      "checkedAt": "2026-10-26",
+      "referenceDate": "",
+      "license": "공공데이터 출처표시 / 원문 이용조건 참조"
     }
   },
   "excluded": {
@@ -90,14 +101,15 @@
     "intersection:single_road": 4534,
     "seoul-bridges:geocode": 59,
     "yangpyeong-round:geocode": 3,
-    "duplicate_id_rows": 17
+    "duplicate_id_rows": 17,
+    "seoul-tgis-crosswalks:coordinate": 1
   },
   "tgisIntersectionLinks": {
     "linked": 3403,
     "unlinked": 160
   },
   "counts": {
-    "crosswalk": 54080,
+    "crosswalk": 55803,
     "signal_intersection": 4545,
     "unsignal_intersection": 794,
     "footbridge": 50,
@@ -146,5 +158,12 @@
     "signal_intersection": 1457,
     "unsignal_intersection": 471,
     "too_spread": 7
+  },
+  "seoulCrosswalkMerge": {
+    "replaceMeters": 10,
+    "replaced_same_id": 19651,
+    "replaced_within_10m": 401,
+    "tgis": 21775,
+    "kept_2021": 17057
   }
 }

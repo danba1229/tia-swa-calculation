@@ -103,3 +103,15 @@ test('경기 intersection candidates come only from non-stacked crosswalk groups
   const near=facilityScope({lat:37.2636,lng:127.0286,region:'gyeonggi',width:2000,height:2000});
   assert.ok(selectFacilityRows(rows,near).some(p=>p.sourceId==='gyeonggi-crosswalk-intersections'),'수원시청 2km has candidates');
 });
+test('서울 crosswalks use 2026 T-GIS first and keep only uncovered 2021 SHP records',()=>{
+  const tgis=rows.filter(r=>r[7]==='seoul-tgis-crosswalks'), old=rows.filter(r=>r[7]==='seoul-crosswalks');
+  assert.deepEqual([tgis.length,old.length],[21775,17057]);
+  assert.deepEqual(manifest.seoulCrosswalkMerge,{replaceMeters:10,replaced_same_id:19651,replaced_within_10m:401,tgis:21775,kept_2021:17057});
+  assert.equal(manifest.sources['seoul-tgis-crosswalks'].count,21775);
+  assert.ok(tgis.every(r=>r[1]==='crosswalk'&&r[6]==='서울특별시'&&r[10]==='공식 좌표(T-GIS)'&&/^보행등 [유무] \/ .+ \/ 교차로관리번호 \d+$/.test(r[9])));
+  const tgisIds=new Set(tgis.map(r=>r[0].split(':')[1]));
+  assert.ok(old.every(r=>!tgisIds.has(r[0].split(':')[1])),'no 2021 record duplicates a T-GIS management number');
+  assert.ok(old.every(r=>r[9].startsWith('2021 자료(T-GIS 미수록, 최근 미확인) / 서울시 원본 종류 ')));
+  assert.equal(facilityCoverage('seoul').find(c=>c.key==='crosswalk').status,'partial');
+  assert.match(manifest.sources['seoul-crosswalks'].note,/T-GIS에 없는 횡단보도만/);
+});
