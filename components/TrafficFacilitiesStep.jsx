@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FACILITY_TYPES, facilityScope, facilityCsv, gyeonggiCrosswalkSupport, unsupportedCrosswalkNotice } from '../lib/trafficFacilities';
 import { layoutSignLabels } from '../lib/trafficSigns';
 
-const STATUS = { unavailable:'자료 미연결', failed:'조회 실패', candidate:'과거자료 후보', historical:'과거자료', partial:'일부 자료', snapshot:'공개파일', available:'조회 가능', unclassified:'분류 미확인' };
+const STATUS = { unavailable:'자료 미연결', failed:'조회 실패', candidate:'과거자료 후보', estimated:'추정 후보', historical:'과거자료', partial:'일부 자료', snapshot:'공개파일', available:'조회 가능', unclassified:'분류 미확인' };
 const typeOf = key => FACILITY_TYPES.find(t=>t.key===key);
 export default function TrafficFacilitiesStep({ visible, siteLocation, region, width, height, refresh, loadMaps, onPhase }) {
   const [result,setResult]=useState(null),[error,setError]=useState(''),[selectedId,setSelectedId]=useState('');
@@ -34,7 +34,8 @@ export default function TrafficFacilitiesStep({ visible, siteLocation, region, w
   const selected=points.find(p=>p.id===selectedId);
   const crosswalkSupport=current&&region==='gyeonggi'?gyeonggiCrosswalkSupport(siteLocation.address,current.gyeonggiCrosswalkDistricts):null;
   const unsupportedNotice=crosswalkSupport&&!crosswalkSupport.supported?unsupportedCrosswalkNotice(crosswalkSupport.city):'';
-  const coverage=(current?.coverage||[]).map(c=>c.key==='crosswalk'&&unsupportedNotice?{...c,status:'unavailable',note:`${crosswalkSupport.city} 미지원 · 원본 자료 미제출`}:c);
+  // Intersection candidates are derived from crosswalks, so they share the crosswalk coverage gap.
+  const coverage=(current?.coverage||[]).map(c=>['crosswalk','signal_intersection','unsignal_intersection'].includes(c.key)&&unsupportedNotice?{...c,status:'unavailable',note:`${crosswalkSupport.city} 미지원 · 원본 횡단보도 자료 미제출`}:c);
   useEffect(()=>{pointsRef.current=points;redraw.current?.();},[points]);
   useEffect(()=>{
     if(!visible||!current||!container.current){setScreen(null);return;}

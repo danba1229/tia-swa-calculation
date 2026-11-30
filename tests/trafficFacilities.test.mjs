@@ -30,7 +30,8 @@ test('Seocho and Suwon snapshots select only in-scope points and preserve unknow
 test('Seoul intersections are classified from 2026 T-GIS pedestrian signals and keep every basis visible',()=>{
   const seoul=rows.filter(r=>r[7]==='seoul-intersections');
   assert.equal(seoul.length,3563,'the intersection set itself is unchanged; only the classification uses T-GIS');
-  assert.deepEqual([manifest.counts.signal_intersection,manifest.counts.unsignal_intersection,manifest.counts.unknown_intersection],[3088,323,152]);
+  const seoulKinds=k=>seoul.filter(r=>r[1]===k).length;
+  assert.deepEqual([seoulKinds('signal_intersection'),seoulKinds('unsignal_intersection'),seoulKinds('unknown_intersection')],[3088,323,152]);
   assert.deepEqual(manifest.tgisIntersectionLinks,{linked:3403,unlinked:160});
   const basis=r=>r[9].split(' / ')[1];
   assert.ok(seoul.filter(r=>r[1]==='signal_intersection').every(r=>/보행등 [1-9]\d*개$/.test(basis(r))||basis(r)==='T-GIS 횡단보도 미수록'));
@@ -53,7 +54,8 @@ test('official physical and painted hump codes cannot be mixed',()=>{
 });
 test('missing source coverage is not a zero-facility claim and geocoded facilities remain approximate',()=>{
   assert.equal(facilityCoverage('seoul').find(c=>c.key==='unsignal_intersection').status,'partial');
-  assert.equal(facilityCoverage('gyeonggi').find(c=>c.key==='unsignal_intersection').status,'unavailable');
+  assert.equal(facilityCoverage('gyeonggi').find(c=>c.key==='unsignal_intersection').status,'estimated');
+  assert.equal(facilityCoverage('gyeonggi').find(c=>c.key==='unknown_intersection').status,'unavailable');
   assert.equal(facilityCoverage('gyeonggi','failed').find(c=>c.key==='bus_stop').status,'failed');
   assert.ok(rows.filter(r=>['footbridge','roundabout'].includes(r[1])).every(r=>r[10]==='주소 변환 근사위치'));
   assert.ok(rows.filter(r=>r[7]==='yangpyeong-round').every(r=>r[8]===''), 'Publication date must not become a field reference date');
@@ -88,4 +90,16 @@ test('Gyeonggi sites outside the crosswalk source are flagged as unsupported, no
     assert.match(unsupportedCrosswalkNotice(s.city),new RegExp(`^${city}는 .*지원하지 않는 지역`));
   }
   assert.equal(gyeonggiCrosswalkSupport('',d).supported,true);
+});
+test('경기 intersection candidates come only from non-stacked crosswalk groups and stay labelled as estimates',()=>{
+  const gg=rows.filter(r=>r[7]==='gyeonggi-crosswalk-intersections');
+  assert.deepEqual([gg.filter(r=>r[1]==='signal_intersection').length,gg.filter(r=>r[1]==='unsignal_intersection').length],[1457,471]);
+  assert.equal(manifest.sources['gyeonggi-crosswalk-intersections'].count,gg.length);
+  assert.deepEqual(manifest.gyeonggiIntersectionDerivation,{linkMeters:35,stackedLimit:6,maxRadiusMeters:60,stacked_records:2143,signal_intersection:1457,unsignal_intersection:471,too_spread:7});
+  assert.ok(gg.every(r=>r[6]==='경기도'&&r[10]==='횡단보도 위치로 추정한 교차로 중심'&&/^횡단보도 \d+개 중 보행자신호등 \d+개 · /.test(r[9])));
+  assert.ok(gg.every(r=>(r[1]==='signal_intersection')===!/보행자신호등 0개/.test(r[9])),'signal iff at least one pedestrian signal');
+  const stacked=new Map();for(const r of rows.filter(r=>r[7]==='national-crosswalks'))stacked.set(`${r[2]},${r[3]}`,(stacked.get(`${r[2]},${r[3]}`)||0)+1);
+  assert.equal([...stacked.values()].filter(n=>n>=6).reduce((a,b)=>a+b,0),2143);
+  const near=facilityScope({lat:37.2636,lng:127.0286,region:'gyeonggi',width:2000,height:2000});
+  assert.ok(selectFacilityRows(rows,near).some(p=>p.sourceId==='gyeonggi-crosswalk-intersections'),'수원시청 2km has candidates');
 });
