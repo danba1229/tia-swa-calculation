@@ -282,7 +282,7 @@ test('all unmatched safety signs are hidden while retained numbers, labels and r
     assert.equal(result.sourceRemark, sourceRemark);
     assert.equal(result.managementId, point.label);
   }
-  assert.deepEqual(counts, {"S:user": 20197, "S:code-match": 149533, "R:unmapped": 12008, "S:excluded": 50145, "S:text": 212});
+  assert.deepEqual(counts, {"S:user": 20197, "S:code-match": 149512, "R:unmapped": 12008, "S:excluded": 50166, "S:text": 212});
   const points = [
     { source: 'S', sourceIndex: '513', sourceRemark: '미지정 문구' },
     { source: 'S', sourceIndex: '513', sourceRemark: '속도를 줄이시오' },
@@ -354,9 +354,15 @@ test('match level: chart number equal to the Seoul code (notation aside) is exac
     const r = classifySign({ id, source: id[0], label: id.slice(2), lat, lng, sourceIndex, sourceRemark: sourceRemark || '' });
     if (!r.ignored) levels[`${id[0]}:${r.matchLevel}`] = (levels[`${id[0]}:${r.matchLevel}`] || 0) + 1;
   }
-  assert.deepEqual(levels, { 'S:exact': 149848, 'S:partial': 20094, 'R:null': 12008 });
+  assert.deepEqual(levels, { 'S:exact': 149827, 'S:partial': 20094, 'R:null': 12008 });
   const level = (sourceIndex, sourceRemark = '') => classifySign({ id: 'S:x', source: 'S', label: 'x', lat: 37.5, lng: 127, sourceIndex, sourceRemark }).matchLevel;
   assert.equal(level('219'), 'exact'); assert.equal(level('205-2'), 'exact');
   assert.equal(level('219', '주차금지, 견인지역'), 'partial'); assert.equal(level('220-1'), 'partial');
   assert.equal(level('751', '30'), 'partial'); assert.equal(level('712-1'), 'partial');
+});
+test('301 "일반승용차로" lane plates are hidden in the police view; other 301 records stay exact', () => {
+  const sign = sourceRemark => classifySign({ id: 'S:x', source: 'S', label: 'x', lat: 37.59, lng: 127.06, sourceIndex: '301', sourceRemark });
+  for (const remark of ['일반승용차로', '일반 승용차로']) assert.equal(sign(remark).ignored, true, remark);
+  for (const remark of ['', '자동차전용도로']) { const r = sign(remark); assert.equal(r.ignored, false); assert.equal(r.policeCode, '301'); assert.equal(r.matchLevel, 'exact'); }
+  assert.equal(visibleSigns([{ id: 'S:x', source: 'S', label: 'x', lat: 37.59, lng: 127.06, sourceIndex: '301', sourceRemark: '일반승용차로' }], 'seoul').length, 1, 'still shown in the Seoul view');
 });
