@@ -126,12 +126,18 @@ for id,rs in groups.items():
  if len(rs)>1:
   excluded['duplicate_id_rows']+=len(rs);continue
  rows.append(rs[0])
+# 경기 intersection candidates are derived from the crosswalk rows above (no ledger exists).
+import importlib.util
+_spec=importlib.util.spec_from_file_location('gyeonggi_intersections',pathlib.Path(__file__).with_name('gyeonggi_intersections.py'))
+gi=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(gi)
+derived,gg_intersections=gi.derive(rows);rows+=derived
+sources[gi.SOURCE]={**gi.SOURCE_INFO,'fileVersion':sources['national-crosswalks']['fileVersion']+' 기반 추정'}
 rows.sort(key=lambda r:r[0]);args.output.mkdir(parents=True,exist_ok=True)
 encoded=json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode();compressed=gzip.compress(encoded,mtime=0)
 (args.output/'facilities.json.gz').write_bytes(compressed)
 for k,s in sources.items():
  s['count']=sum(r[7]==k for r in rows);s['checkedAt']=checked_at;s['referenceDate']= '2022-12-31' if k=='seoul-bridges' else ''
  s['license']='공공데이터 출처표시 / 원문 이용조건 참조'
-manifest={'schema':1,'builtAt':checked_at,'sha256':hashlib.sha256(compressed).hexdigest(),'count':len(rows),'sources':sources,'excluded':dict(excluded),'tgisIntersectionLinks':dict(tgis_links),'counts':dict(collections.Counter(r[1] for r in rows)),'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.name in ['humps.bin','crosswalks.bin','controllers.bin','intersections.bin','tgis-crosswalks.bin','bridges.bin','gyeonggi-crosswalk-api.json','geocoded-addresses.json','yangpyeong-file.body']},'gyeonggiCrosswalkDistricts':sorted({d['SIGNGU_NM'] for d in json.load((root/'gyeonggi-crosswalk-api.json').open(encoding='utf-8')) if d.get('CTPRVN_NM')=='경기도'})}
+manifest={'schema':1,'builtAt':checked_at,'sha256':hashlib.sha256(compressed).hexdigest(),'count':len(rows),'sources':sources,'excluded':dict(excluded),'tgisIntersectionLinks':dict(tgis_links),'gyeonggiIntersectionDerivation':{'linkMeters':gi.LINK_METERS,'stackedLimit':gi.STACKED_LIMIT,'maxRadiusMeters':gi.MAX_RADIUS_METERS,**gg_intersections},'counts':dict(collections.Counter(r[1] for r in rows)),'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.name in ['humps.bin','crosswalks.bin','controllers.bin','intersections.bin','tgis-crosswalks.bin','bridges.bin','gyeonggi-crosswalk-api.json','geocoded-addresses.json','yangpyeong-file.body']},'gyeonggiCrosswalkDistricts':sorted({d['SIGNGU_NM'] for d in json.load((root/'gyeonggi-crosswalk-api.json').open(encoding='utf-8')) if d.get('CTPRVN_NM')=='경기도'})}
 (args.output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'count':len(rows),'counts':manifest['counts'],'excluded':dict(excluded),'compressedBytes':len(compressed)},ensure_ascii=False))

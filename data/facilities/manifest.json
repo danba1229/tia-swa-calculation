@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "builtAt": "2026-10-26",
-  "sha256": "edf3a31aaf6fa817c42caa6ee2549728e23760769339dfac09b436e495abf895",
-  "count": 75470,
+  "sha256": "568d60f266b0c1d2eeab2969d7b4a4a41d5aadae188a3228f6275a4e9da30349",
+  "count": 77398,
   "sources": {
     "seoul-crosswalks": {
       "name": "서울시 횡단보도 SHP",
@@ -71,6 +71,17 @@
       "checkedAt": "2026-10-26",
       "referenceDate": "",
       "license": "공공데이터 출처표시 / 원문 이용조건 참조"
+    },
+    "gyeonggi-crosswalk-intersections": {
+      "name": "경기 교차로 후보 (전국횡단보도표준데이터 기반 추정)",
+      "url": "https://www.data.go.kr/data/15028201/standard.do",
+      "region": "경기도",
+      "note": "교차로 대장이 없어 35m 안에 모인 횡단보도(3개 이상, 또는 서로 다른 도로 2개 이상)를 하나의 교차로로 추정합니다. 보행자신호등이 하나라도 있으면 신호교차로 후보, 모두 없으면 비신호교차로 후보입니다. 위치는 횡단보도 평균점이며, 같은 좌표에 6개 이상 겹친 횡단보도(원본 대표점)는 제외합니다. 차량신호 운영 여부는 현장 확인이 필요합니다.",
+      "fileVersion": "2026-10-26 Open API 조회 기반 추정",
+      "count": 1928,
+      "checkedAt": "2026-10-26",
+      "referenceDate": "",
+      "license": "공공데이터 출처표시 / 원문 이용조건 참조"
     }
   },
   "excluded": {
@@ -87,12 +98,12 @@
   },
   "counts": {
     "crosswalk": 54080,
+    "signal_intersection": 4545,
+    "unsignal_intersection": 794,
     "footbridge": 50,
     "image_hump": 10937,
     "speed_hump": 6791,
-    "signal_intersection": 3088,
     "unknown_intersection": 152,
-    "unsignal_intersection": 323,
     "roundabout": 49
   },
   "files": {
@@ -126,5 +137,14 @@
     "파주시",
     "포천시",
     "하남시"
-  ]
+  ],
+  "gyeonggiIntersectionDerivation": {
+    "linkMeters": 35,
+    "stackedLimit": 6,
+    "maxRadiusMeters": 60,
+    "stacked_records": 2143,
+    "signal_intersection": 1457,
+    "unsignal_intersection": 471,
+    "too_spread": 7
+  }
 }
