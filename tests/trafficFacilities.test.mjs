@@ -49,7 +49,8 @@ test('Seoul intersections are classified from 2026 T-GIS pedestrian signals and 
 });
 test('official physical and painted hump codes cannot be mixed',()=>{
   for(const row of rows.filter(r=>r[7]==='seoul-humps'))assert.ok(row[1]==='speed_hump'?row[9].endsWith('001'):row[1]==='image_hump'&&row[9].endsWith('002'));
-  assert.equal(manifest.counts.speed_hump,6791);assert.equal(manifest.counts.image_hump,10937);
+  const seoulHumps=k=>rows.filter(r=>r[7]==='seoul-humps'&&r[1]===k).length;
+  assert.equal(seoulHumps('speed_hump'),6791);assert.equal(seoulHumps('image_hump'),10937);
   assert.equal(manifest.excluded['hump:geometry'],656);
 });
 test('missing source coverage is not a zero-facility claim and geocoded facilities remain approximate',()=>{
@@ -114,4 +115,18 @@ test('서울 crosswalks use 2026 T-GIS first and keep only uncovered 2021 SHP re
   assert.ok(old.every(r=>r[9].startsWith('2021 자료(T-GIS 미수록, 최근 미확인) / 서울시 원본 종류 ')));
   assert.equal(facilityCoverage('seoul').find(c=>c.key==='crosswalk').status,'partial');
   assert.match(manifest.sources['seoul-crosswalks'].note,/T-GIS에 없는 횡단보도만/);
+});
+test('경기 speed bumps come from the national CSV: painted ones are image humps and stacked points are dropped',()=>{
+  const gg=rows.filter(r=>r[7]==='national-speed-bumps');
+  assert.deepEqual([gg.filter(r=>r[1]==='speed_hump').length,gg.filter(r=>r[1]==='image_hump').length],[24492,4824]);
+  assert.deepEqual([manifest.excluded['national-speed-bumps:stacked'],manifest.excluded['national-speed-bumps:coordinate']],[17427,1081]);
+  assert.match(manifest.files['speed-bumps.csv'],/^[0-9a-f]{64}$/);
+  assert.ok(gg.every(r=>r[6]==='경기도'&&r[0].startsWith('gg-speedbump:')&&r[10]==='공식 위경도'));
+  assert.ok(gg.every(r=>(r[1]==='image_hump')===r[9].startsWith('형태 가상형')),'가상형 is the only image hump');
+  const stacked=new Map();for(const r of gg)stacked.set(`${r[2]},${r[3]}`,(stacked.get(`${r[2]},${r[3]}`)||0)+1);
+  assert.ok([...stacked.values()].every(n=>n<3),'no point holds three or more bumps');
+  assert.ok(gg.every(r=>r[8]===''||r[8]<='2026-12-04'),'impossible dates such as 2525 are cleared');
+  const districts=Object.keys(manifest.gyeonggiSpeedBumpDistricts);
+  assert.equal(districts.length,24);assert.ok(!districts.includes('평택시')&&!districts.includes('수원시')&&districts.includes('부천시'));
+  assert.equal(facilityCoverage('gyeonggi').find(c=>c.key==='speed_hump').status,'partial');
 });

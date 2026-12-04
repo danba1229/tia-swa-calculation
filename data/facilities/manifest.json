@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "builtAt": "2026-10-26",
-  "sha256": "371350adbc9c1c78eb6fcce920f1d1f53c6583f018d00afffe8596d56a65a7a9",
-  "count": 79121,
+  "sha256": "c4c53631209d804904bbd198184bf07d4f751b44c0ed7d71c8ca558a8ab4cbbc",
+  "count": 108437,
   "sources": {
     "seoul-crosswalks": {
       "name": "서울시 횡단보도 SHP",
@@ -93,6 +93,17 @@
       "checkedAt": "2026-10-26",
       "referenceDate": "",
       "license": "공공데이터 출처표시 / 원문 이용조건 참조"
+    },
+    "national-speed-bumps": {
+      "name": "전국과속방지턱표준데이터 (행정안전부 과속방지턱정보)",
+      "url": "https://www.data.go.kr/data/15028195/standard.do",
+      "region": "경기도",
+      "note": "자료를 등록한 경기 시군의 공식 위경도. 가상형은 이미지험프, 원호형·사다리꼴·기타는 과속방지턱으로 표시합니다. 같은 좌표에 3개 이상 겹친 대표점(평택·수원 전부, 하남·고양·군포 대부분 등)과 좌표 오류는 제외합니다. 성남·화성·안양·의왕 등 미등록 시군은 없습니다.",
+      "fileVersion": "2026-12-04 수동 다운로드",
+      "count": 29316,
+      "checkedAt": "2026-12-04",
+      "referenceDate": "",
+      "license": "공공데이터 출처표시 / 원문 이용조건 참조"
     }
   },
   "excluded": {
@@ -102,7 +113,9 @@
     "seoul-bridges:geocode": 59,
     "yangpyeong-round:geocode": 3,
     "duplicate_id_rows": 17,
-    "seoul-tgis-crosswalks:coordinate": 1
+    "seoul-tgis-crosswalks:coordinate": 1,
+    "national-speed-bumps:coordinate": 1081,
+    "national-speed-bumps:stacked": 17427
   },
   "tgisIntersectionLinks": {
     "linked": 3403,
@@ -112,9 +125,9 @@
     "crosswalk": 55803,
     "signal_intersection": 4545,
     "unsignal_intersection": 794,
+    "speed_hump": 31283,
+    "image_hump": 15761,
     "footbridge": 50,
-    "image_hump": 10937,
-    "speed_hump": 6791,
     "unknown_intersection": 152,
     "roundabout": 49
   },
@@ -127,7 +140,8 @@
     "humps.bin": "9a92b15256a0b78c04e5161711922eacd46b3be5a38e97a6388b6573033a5e3f",
     "intersections.bin": "a77b4d4fd2886c934d2d097558a52580fa95adb079ba828f1305dfd15f0e0449",
     "tgis-crosswalks.bin": "1a5db9ea7a1cd58e2d7f2b4246baf099a3e4d5278f2867a1b87f3d50d21541be",
-    "yangpyeong-file.body": "9b9f8df7f942e232da0b07d167ee47488066e1a932092d5a0f6efd6e76b6960c"
+    "yangpyeong-file.body": "9b9f8df7f942e232da0b07d167ee47488066e1a932092d5a0f6efd6e76b6960c",
+    "speed-bumps.csv": "06709bcfa25c276969551a8a503116086c97e13d7f558b62b6edd22dc2181cfe"
   },
   "gyeonggiCrosswalkDistricts": [
     "과천시",
@@ -165,5 +179,32 @@
     "replaced_within_10m": 401,
     "tgis": 21775,
     "kept_2021": 17057
-  }
+  },
+  "gyeonggiSpeedBumpDistricts": {
+    "가평군": 1335,
+    "고양시": 208,
+    "과천시": 353,
+    "광명시": 262,
+    "광주시": 405,
+    "구리시": 61,
+    "군포시": 231,
+    "김포시": 248,
+    "남양주": 246,
+    "동두천": 738,
+    "부천시": 5503,
+    "시흥시": 834,
+    "안산시": 1624,
+    "안성시": 200,
+    "양주시": 606,
+    "양평군": 403,
+    "여주시": 1126,
+    "연천군": 581,
+    "오산시": 1025,
+    "용인시": 1763,
+    "의정부시": 3256,
+    "이천시": 5040,
+    "파주시": 2478,
+    "포천시": 790
+  },
+  "gyeonggiSpeedBumpStackedLimit": 3
 }
