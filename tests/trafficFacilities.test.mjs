@@ -120,7 +120,8 @@ test('경기 speed bumps come from the national CSV: painted ones are image hump
   const gg=rows.filter(r=>r[7]==='national-speed-bumps');
   assert.deepEqual([gg.filter(r=>r[1]==='speed_hump').length,gg.filter(r=>r[1]==='image_hump').length],[24492,4824]);
   assert.deepEqual([manifest.excluded['national-speed-bumps:stacked'],manifest.excluded['national-speed-bumps:coordinate']],[17427,1081]);
-  assert.match(manifest.files['speed-bumps.csv'],/^[0-9a-f]{64}$/);
+  assert.match(manifest.files['speed-bumps-api.json'],/^[0-9a-f]{64}$/);assert.equal(manifest.files['speed-bumps.csv'],undefined);
+  assert.match(manifest.sources['national-speed-bumps'].fileVersion,/Open API/);
   assert.ok(gg.every(r=>r[6]==='경기도'&&r[0].startsWith('gg-speedbump:')&&r[10]==='공식 위경도'));
   assert.ok(gg.every(r=>(r[1]==='image_hump')===r[9].startsWith('형태 가상형')),'가상형 is the only image hump');
   const stacked=new Map();for(const r of gg)stacked.set(`${r[2]},${r[3]}`,(stacked.get(`${r[2]},${r[3]}`)||0)+1);
