@@ -140,10 +140,11 @@ sources[st.SOURCE]=dict(st.SOURCE_INFO);sources[st.OLD_SOURCE]['note']=st.OLD_NO
 # 경기 speed bumps: hand-downloaded national CSV (localdata refuses automated downloads).
 _spec=importlib.util.spec_from_file_location('gyeonggi_speed_bumps',pathlib.Path(__file__).with_name('gyeonggi_speed_bumps.py'))
 sb=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(sb)
-if not (root/'speed-bumps.csv').exists():raise SystemExit('speed-bumps.csv(전국과속방지턱표준데이터)를 입력 폴더에 넣어 주세요. docs/traffic-facilities-step10.md 참고')
-bump_rows,bump_stats,bump_districts=sb.derive((root/'speed-bumps.csv').read_bytes(),args.checked_at);rows+=bump_rows
+bump_input=next((root/n for n in ('speed-bumps-api.json','speed-bumps.csv') if (root/n).exists()),None)
+if not bump_input:raise SystemExit('speed-bumps-api.json(collect_gyeonggi_speed_bumps.py) 또는 speed-bumps.csv가 필요합니다. docs/traffic-facilities-step10.md 참고')
+bump_rows,bump_stats,bump_districts=sb.derive(sb.read_records(bump_input),args.checked_at);rows+=bump_rows
 excluded['national-speed-bumps:coordinate']+=bump_stats.get('coordinate',0);excluded['national-speed-bumps:stacked']+=bump_stats.get('stacked',0)
-sources[sb.SOURCE]={**sb.SOURCE_INFO,'fileVersion':checked_at+' 수동 다운로드'}
+sources[sb.SOURCE]={**sb.SOURCE_INFO,'fileVersion':checked_at+(' Open API 조회' if bump_input.suffix=='.json' else ' 수동 다운로드')}
 sources[gi.SOURCE]={**gi.SOURCE_INFO,'fileVersion':sources['national-crosswalks']['fileVersion']+' 기반 추정'}
 rows.sort(key=lambda r:r[0]);args.output.mkdir(parents=True,exist_ok=True)
 encoded=json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode();compressed=gzip.compress(encoded,mtime=0)
@@ -151,6 +152,6 @@ encoded=json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode();compre
 for k,s in sources.items():
  s['count']=sum(r[7]==k for r in rows);s['checkedAt']=checked_at;s['referenceDate']= '2022-12-31' if k=='seoul-bridges' else ''
  s['license']='공공데이터 출처표시 / 원문 이용조건 참조'
-manifest={'schema':1,'builtAt':checked_at,'sha256':hashlib.sha256(compressed).hexdigest(),'count':len(rows),'sources':sources,'excluded':dict(excluded),'tgisIntersectionLinks':dict(tgis_links),'seoulCrosswalkMerge':{'replaceMeters':st.REPLACE_METERS,**seoul_crosswalk_merge},'gyeonggiSpeedBumpDistricts':bump_districts,'gyeonggiSpeedBumpStackedLimit':sb.STACKED_LIMIT,'gyeonggiIntersectionDerivation':{'linkMeters':gi.LINK_METERS,'stackedLimit':gi.STACKED_LIMIT,'maxRadiusMeters':gi.MAX_RADIUS_METERS,**gg_intersections},'counts':dict(collections.Counter(r[1] for r in rows)),'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.name in ['humps.bin','crosswalks.bin','controllers.bin','intersections.bin','tgis-crosswalks.bin','bridges.bin','gyeonggi-crosswalk-api.json','speed-bumps.csv','geocoded-addresses.json','yangpyeong-file.body']},'gyeonggiCrosswalkDistricts':sorted({d['SIGNGU_NM'] for d in json.load((root/'gyeonggi-crosswalk-api.json').open(encoding='utf-8')) if d.get('CTPRVN_NM')=='경기도'})}
+manifest={'schema':1,'builtAt':checked_at,'sha256':hashlib.sha256(compressed).hexdigest(),'count':len(rows),'sources':sources,'excluded':dict(excluded),'tgisIntersectionLinks':dict(tgis_links),'seoulCrosswalkMerge':{'replaceMeters':st.REPLACE_METERS,**seoul_crosswalk_merge},'gyeonggiSpeedBumpDistricts':bump_districts,'gyeonggiSpeedBumpStackedLimit':sb.STACKED_LIMIT,'gyeonggiIntersectionDerivation':{'linkMeters':gi.LINK_METERS,'stackedLimit':gi.STACKED_LIMIT,'maxRadiusMeters':gi.MAX_RADIUS_METERS,**gg_intersections},'counts':dict(collections.Counter(r[1] for r in rows)),'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.name in ['humps.bin','crosswalks.bin','controllers.bin','intersections.bin','tgis-crosswalks.bin','bridges.bin','gyeonggi-crosswalk-api.json','speed-bumps-api.json','speed-bumps.csv','geocoded-addresses.json','yangpyeong-file.body']},'gyeonggiCrosswalkDistricts':sorted({d['SIGNGU_NM'] for d in json.load((root/'gyeonggi-crosswalk-api.json').open(encoding='utf-8')) if d.get('CTPRVN_NM')=='경기도'})}
 (args.output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'count':len(rows),'counts':manifest['counts'],'excluded':dict(excluded),'compressedBytes':len(compressed)},ensure_ascii=False))

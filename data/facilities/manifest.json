@@ -99,7 +99,7 @@
       "url": "https://www.data.go.kr/data/15028195/standard.do",
       "region": "경기도",
       "note": "자료를 등록한 경기 시군의 공식 위경도. 가상형은 이미지험프, 원호형·사다리꼴·기타는 과속방지턱으로 표시합니다. 같은 좌표에 3개 이상 겹친 대표점(평택·수원 전부, 하남·고양·군포 대부분 등)과 좌표 오류는 제외합니다. 성남·화성·안양·의왕 등 미등록 시군은 없습니다.",
-      "fileVersion": "2026-12-04 수동 다운로드",
+      "fileVersion": "2026-12-04 Open API 조회",
       "count": 29316,
       "checkedAt": "2026-12-04",
       "referenceDate": "",
@@ -141,7 +141,7 @@
     "intersections.bin": "a77b4d4fd2886c934d2d097558a52580fa95adb079ba828f1305dfd15f0e0449",
     "tgis-crosswalks.bin": "1a5db9ea7a1cd58e2d7f2b4246baf099a3e4d5278f2867a1b87f3d50d21541be",
     "yangpyeong-file.body": "9b9f8df7f942e232da0b07d167ee47488066e1a932092d5a0f6efd6e76b6960c",
-    "speed-bumps.csv": "06709bcfa25c276969551a8a503116086c97e13d7f558b62b6edd22dc2181cfe"
+    "speed-bumps-api.json": "89b8045ca06bfaaa7d975f5c85a2cfdb18ec608807f4e9d17a4e74a34723f2e2"
   },
   "gyeonggiCrosswalkDistricts": [
     "과천시",

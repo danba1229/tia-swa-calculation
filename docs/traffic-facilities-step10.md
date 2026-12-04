@@ -43,7 +43,8 @@
 
 [전국과속방지턱표준데이터](https://www.data.go.kr/data/15028195/standard.do)(행정안전부 과속방지턱정보, CP949 CSV, 전국 142,918행)를 사용한다(`scripts/gyeonggi_speed_bumps.py`).
 
-- 제공처 `file.localdata.go.kr`가 자동 다운로드를 거부(HTTP 403)하므로 브라우저로 직접 받아 입력 폴더에 `speed-bumps.csv`로 둔다. 원본 SHA-256은 manifest `files`에 남긴다. 파일이 없으면 전체 재생성은 중단된다.
+- 기본은 Open API [행정안전부_과속방지턱정보 조회서비스](https://www.data.go.kr/data/15155087/openapi.do)(`apis.data.go.kr/1741000/speed_bump_info/info`, 일간 갱신, 자동승인)다. `DATA_GO_KR_CROSSWALK_KEY`와 같은 계정 키로 `cond[CTPV_NM::EQ]=경기도`를 100행씩(상한) 약 480회 조회해 `speed-bumps-api.json`으로 저장한다(`scripts/collect_gyeonggi_speed_bumps.py`). 전체 건수·관리번호 수가 맞지 않으면 저장하지 않는다. 2026-12-04 조회 결과는 같은 날 받은 CSV와 행 단위로 완전히 같았다.
+- API를 쓸 수 없으면 CSV 다운로드(`file.localdata.go.kr`, 브라우저에서만 받을 수 있음)를 입력 폴더에 `speed-bumps.csv`로 둔다. 입력 SHA-256은 manifest `files`에 남긴다. 둘 다 없으면 전체 재생성은 중단된다.
 - 경기 47,824행 중 WGS84 좌표가 경기 범위 밖이거나 없는 1,081행, 소수 7자리로 같은 좌표에 3개 이상 겹친 17,427행(대표점: 평택 1,903개가 한 좌표, 수원 전부, 하남·고양·군포 대부분 등)을 제외한다.
 - 남은 29,316건 중 형태 `가상형` 4,824건은 이미지험프, `원호형`·`사다리꼴`·`기타` 24,492건은 과속방지턱으로 표시한다. 비고에 형태·높이·폭·연장(원본 값, 시군마다 단위가 달라 단위를 붙이지 않음)·관리기관을 남긴다.
 - 파주의 데이터기준일 `2525-12-23`처럼 다운로드일보다 늦은 날짜는 미확인('')으로 둔다.
@@ -88,6 +89,7 @@ Python에 pyshp, pyproj, shapely가 필요하다. 원본은 저장소 밖에 둔
 python -m pip install -r scripts/requirements-facilities.txt
 python scripts/collect_facility_sources.py /tmp/tia-facilities
 DATA_GO_KR_CROSSWALK_KEY=... python scripts/collect_gyeonggi_crosswalks.py /tmp/tia-facilities
+DATA_GO_KR_CROSSWALK_KEY=... python scripts/collect_gyeonggi_speed_bumps.py /tmp/tia-facilities
 python scripts/geocode_facility_addresses.py /tmp/tia-facilities --geocode-base https://tia-support.vercel.app
 python scripts/build_facility_snapshot.py /tmp/tia-facilities --checked-at 2026-10-26
 npm run build

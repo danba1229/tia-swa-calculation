@@ -1,14 +1,14 @@
-"""Add 경기 speed bumps from 전국과속방지턱표준데이터 (행정안전부 과속방지턱정보 CSV, CP949).
+"""Add 경기 speed bumps from 전국과속방지턱표준데이터 (행정안전부 과속방지턱정보).
 
-The file is served only from file.localdata.go.kr, which refuses automated downloads, so it is
-downloaded by hand (data.go.kr/data/15028195/standard.do → 다운로드) and its SHA-256 is kept
-in the manifest. 가상형 (painted) bumps become image humps; 원호형·사다리꼴·기타 become speed
+Input is either speed-bumps-api.json from collect_gyeonggi_speed_bumps.py (Open API, preferred)
+or the CSV download (CP949), which file.localdata.go.kr serves only to browsers. Both use the
+CSV column names; the input's SHA-256 is kept in the manifest. 가상형 (painted) bumps become image humps; 원호형·사다리꼴·기타 become speed
 humps. Rows whose WGS84 point is outside 경기 bounds are dropped, and so are coordinates shared
 by STACKED_LIMIT or more bumps: several 시군 register every bump at one representative point
 (평택 1,903 at one coordinate), so those are not positions.
 
 Usage (updates an existing snapshot in place; idempotent):
-  python scripts/gyeonggi_speed_bumps.py data/facilities path/to/과속방지턱정보.csv --downloaded-at 2026-12-04
+  python scripts/gyeonggi_speed_bumps.py data/facilities path/to/speed-bumps-api.json --downloaded-at 2026-12-04
 """
 import argparse, collections, csv, datetime, gzip, hashlib, io, json, pathlib
 
@@ -22,9 +22,15 @@ def _valid_date(value, today):
   try: return value if datetime.date.fromisoformat(value) <= today else ''
   except ValueError: return ''
 
-def derive(data, today=datetime.date.today()):
-  """Returns (rows, stats, districts) for 경기 from the CSV bytes."""
-  records = [r for r in csv.DictReader(io.StringIO(data.decode('cp949'))) if r['시도명'] == '경기도']
+def read_records(path):
+  """Rows with the CSV column names, from the API JSON or the CP949 CSV."""
+  data = pathlib.Path(path).read_bytes()
+  if str(path).endswith('.json'): return json.loads(data.decode('utf-8'))
+  return list(csv.DictReader(io.StringIO(data.decode('cp949'))))
+
+def derive(records, today=datetime.date.today()):
+  """Returns (rows, stats, districts) for 경기 from rows with the CSV column names."""
+  records = [r for r in records if r['시도명'] == '경기도']
   def point(r):
     try: lat, lng = float(r['WGS84위도']), float(r['WGS84경도'])
     except ValueError: return None
@@ -45,26 +51,28 @@ def derive(data, today=datetime.date.today()):
       f"형태 {r['과속방지턱형태구분'] or '미확인'} / {(size + ' (원본 값, 단위 미기재)') if size else '규격 미기재'} / 관리 {r['관리기관명']}", '공식 위경도'])
   return rows, dict(stats), dict(sorted(districts.items()))
 
-def update_snapshot(directory, csv_path, downloaded_at):
-  directory, data = pathlib.Path(directory), pathlib.Path(csv_path).read_bytes()
+def update_snapshot(directory, input_path, downloaded_at):
+  directory, data = pathlib.Path(directory), pathlib.Path(input_path).read_bytes()
+  via_api = str(input_path).endswith('.json')
   manifest = json.loads((directory/'manifest.json').read_text(encoding='utf-8'))
   rows = [r for r in json.loads(gzip.decompress((directory/'facilities.json.gz').read_bytes())) if r[7] != SOURCE]
-  added, stats, districts = derive(data, datetime.date.fromisoformat(downloaded_at))
+  added, stats, districts = derive(read_records(input_path), datetime.date.fromisoformat(downloaded_at))
   rows = sorted(rows + added, key=lambda r: r[0])
   compressed = gzip.compress(json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode(), mtime=0)
   (directory/'facilities.json.gz').write_bytes(compressed)
   old = next(iter(manifest['sources'].values()))
-  manifest['sources'][SOURCE] = {**SOURCE_INFO, 'fileVersion': f'{downloaded_at} 수동 다운로드', 'count': len(added),
+  manifest['sources'][SOURCE] = {**SOURCE_INFO, 'fileVersion': f"{downloaded_at} {'Open API 조회' if via_api else '수동 다운로드'}", 'count': len(added),
     'checkedAt': downloaded_at, 'referenceDate': '', 'license': old['license']}
   excluded = manifest.setdefault('excluded', {})
   excluded['national-speed-bumps:coordinate'] = stats.get('coordinate', 0); excluded['national-speed-bumps:stacked'] = stats.get('stacked', 0)
-  manifest['files']['speed-bumps.csv'] = hashlib.sha256(data).hexdigest()
+  manifest['files'].pop('speed-bumps.csv' if via_api else 'speed-bumps-api.json', None)
+  manifest['files']['speed-bumps-api.json' if via_api else 'speed-bumps.csv'] = hashlib.sha256(data).hexdigest()
   manifest.update(sha256=hashlib.sha256(compressed).hexdigest(), count=len(rows), counts=dict(collections.Counter(r[1] for r in rows)),
     gyeonggiSpeedBumpDistricts=districts, gyeonggiSpeedBumpStackedLimit=STACKED_LIMIT)
   (directory/'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
   return stats
 
 if __name__ == '__main__':
-  parser = argparse.ArgumentParser(); parser.add_argument('directory', type=pathlib.Path); parser.add_argument('csv', type=pathlib.Path)
+  parser = argparse.ArgumentParser(); parser.add_argument('directory', type=pathlib.Path); parser.add_argument('input', type=pathlib.Path)
   parser.add_argument('--downloaded-at', required=True); args = parser.parse_args()
-  print(json.dumps(update_snapshot(args.directory, args.csv, args.downloaded_at), ensure_ascii=False))
+  print(json.dumps(update_snapshot(args.directory, args.input, args.downloaded_at), ensure_ascii=False))
